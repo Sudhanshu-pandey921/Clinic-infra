@@ -1,0 +1,41 @@
+trigger:
+- main
+
+parameters:
+- name: environment
+  displayName: Select Environment
+  type: string
+  default: dev   
+  values:
+  - dev
+  - qa
+  - prod
+
+pool:
+  name: Default
+
+variables:
+  tfDir: 'terraform'
+
+stages:
+- stage: Terraform_Deploy
+  jobs:
+  - job: Apply
+    steps:
+
+    - checkout: self
+
+    - script: |
+        terraform init
+      displayName: Terraform Init
+      workingDirectory: $(tfDir)
+
+    - script: |
+        terraform plan -var-file=env/${{ parameters.environment }}.tfvars
+      displayName: Terraform Plan
+      workingDirectory: $(tfDir)
+
+    - script: |
+        terraform apply -auto-approve -var-file=env/${{ parameters.environment }}.tfvars
+      displayName: Terraform Apply
+      workingDirectory: $(tfDir)
