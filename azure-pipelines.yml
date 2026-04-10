@@ -1,22 +1,7 @@
 trigger:
-- main
+ - main
 
-parameters:
-- name: environment
-  displayName: Select Environment
-  type: string
-  default: dev   
-  values:
-  - dev
-  - qa
-  - prod
-
-pool:
-  name: Default
-
-variables:
-  tfDir: 'Clinic-infra/environments/dev'
-
+pool: Default
 stages:
   - stage: FirstStage
     displayName: Init
