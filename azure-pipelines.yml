@@ -18,24 +18,76 @@ variables:
   tfDir: 'terraform'
 
 stages:
-- stage: Terraform_Deploy
-  jobs:
-  - job: Apply
-    steps:
+  - stage: FirstStage
+    displayName: Init
+    jobs:
+      - job: terraforminit
+        steps:
+          -  task: TerraformTask@5
+             inputs:
+               provider: 'azurerm'
+               command: 'init'
+               backendServiceArm: 'sidsc'
+               backendAzureRmStorageAccountName: 'pipstg'
+               backendAzureRmContainerName: 'pipcont'
+               backendAzureRmKey: 'pip.tfstate'
 
-    - checkout: self
+  - stage: SecondStage
+    displayName: Validate
+    jobs:
+      - job: terraformvalidate
+        steps:
+          - task: TerraformTask@5
+            inputs:
+               provider: 'azurerm'
+               command: 'init'
+               backendServiceArm: 'sidsc'
+               backendAzureRmStorageAccountName: 'pipstg'
+               backendAzureRmContainerName: 'pipcont'
+               backendAzureRmKey: 'pip.tfstate'
 
-    - script: |
-        terraform init
-      displayName: Terraform Init
-      workingDirectory: $(tfDir)
 
-    - script: |
-        terraform plan -var-file=env/${{ parameters.environment }}.tfvars
-      displayName: Terraform Plan
-      workingDirectory: $(tfDir)
+          - task: TerraformTask@5
+            inputs:
+              provider: 'azurerm'
+              command: 'validate'
 
-    - script: |
-        terraform apply -auto-approve -var-file=env/${{ parameters.environment }}.tfvars
-      displayName: Terraform Apply
-      workingDirectory: $(tfDir)
+  - stage: ThirdStage
+    displayName: Plan
+    jobs:
+      - job: terraformplan
+        steps:
+          - task: TerraformTask@5
+            inputs:
+              provider: 'azurerm'
+              command: 'init'
+              backendServiceArm: 'sidsc'
+              backendAzureRmStorageAccountName: 'pipstg'
+              backendAzureRmContainerName: 'pipcont'
+              backendAzureRmKey: 'pip.tfstate'
+
+          - task: TerraformTask@5
+            inputs:
+              provider: 'azurerm'
+              command: 'plan'
+              environmentServiceNameAzureRM: 'sidsc'
+
+  - stage: LastStage
+    displayName: Apply
+    jobs:
+      - job: terraformapply
+        steps:
+          - task: TerraformTask@5
+            inputs:
+              provider: 'azurerm'
+              command: 'init'
+              backendServiceArm: 'sidsc'
+              backendAzureRmStorageAccountName: 'pipstg'
+              backendAzureRmContainerName: 'pipcont'
+              backendAzureRmKey: 'pip.tfstate'
+          
+          - task: TerraformTask@5
+            inputs:
+              provider: 'azurerm'
+              command: 'apply'
+              environmentServiceNameAzureRM: 'sidsc'
